@@ -1,0 +1,66 @@
+# Email Spam Detection using KNN and SVM
+
+# Importing required libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Step 1: Load the dataset
+data = pd.read_csv("emails.csv")
+
+print("First 5 rows of dataset:")
+print(data.head())
+print("\nDataset Information:")
+print(data.info())
+
+# Step 2: Preprocessing
+# Check for missing values
+print("\nMissing Values:")
+print(data.isnull().sum())
+
+# In the dataset, the columns are typically: ['text', 'spam']
+# Convert spam labels: 0 -> Not Spam, 1 -> Spam
+data['spam'] = data['spam'].map({0: 'Not Spam', 1: 'Spam'})
+
+# Step 3: Feature extraction using TF-IDF
+tfidf = TfidfVectorizer(stop_words='english', max_features=3000)
+X = tfidf.fit_transform(data['text'])
+y = data['spam']
+
+# Step 4: Split data into training and test sets (80%-20%)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Step 5: Train KNN Classifier
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+y_pred_knn = knn.predict(X_test)
+
+# Step 6: Train SVM Classifier
+svm = SVC(kernel='linear', C=1)
+svm.fit(X_train, y_train)
+y_pred_svm = svm.predict(X_test)
+
+# Step 7: Evaluate both models
+print("\n---- KNN Classifier Results ----")
+print("Accuracy:", accuracy_score(y_test, y_pred_knn))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred_knn))
+print("Classification Report:\n", classification_report(y_test, y_pred_knn))
+
+print("\n---- SVM Classifier Results ----")
+print("Accuracy:", accuracy_score(y_test, y_pred_svm))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred_svm))
+print("Classification Report:\n", classification_report(y_test, y_pred_svm))
+
+# Step 8: Compare performance
+models = ['KNN', 'SVM']
+accuracy = [accuracy_score(y_test, y_pred_knn), accuracy_score(y_test, y_pred_svm)]
+
+plt.bar(models, accuracy)
+plt.title('Comparison of Model Accuracy')
+plt.ylabel('Accuracy')
+plt.show()

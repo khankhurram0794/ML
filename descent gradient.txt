@@ -1,0 +1,47 @@
+# 🧠 Gradient Descent to find the minimum of y = (x + 3)^2
+
+# Step 1: Import the library for plotting
+import matplotlib.pyplot as plt
+
+# Step 2: Define the function and its derivative
+def f(x):
+    return (x + 3)**2          # function y = (x + 3)^2
+
+def grad_f(x):
+    return 2 * (x + 3)         # derivative y' = 2(x + 3)
+
+# Step 3: Initialize values
+x = 2                          # starting point
+alpha = 0.1                    # learning rate (step size)
+iterations = 20                # how many steps to take
+
+# Step 4: Perform Gradient Descent
+x_values = []                  # to store x positions for plotting
+y_values = []                  # to store y values for plotting
+
+for i in range(iterations):
+    y = f(x)
+    g = grad_f(x)
+    print(f"Iteration {i}: x = {x:.5f}, f(x) = {y:.5f}, gradient = {g:.5f}")
+    
+    x_values.append(x)
+    y_values.append(y)
+    
+    x = x - alpha * g          # update rule: new x = old x - alpha * gradient
+
+print("\nMinimum value of function is near x =", round(x, 4))
+print("Minimum value of f(x) =", round(f(x), 4))
+
+# Step 5: Plot the function and the path of gradient descent
+import numpy as np
+X = np.linspace(-8, 4, 100)
+Y = (X + 3)**2
+
+plt.plot(X, Y, label="y = (x + 3)^2")      # plot the curve
+plt.scatter(x_values, y_values, color='red', label="Steps of Gradient Descent")
+plt.title("Gradient Descent Path")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.grid(True)
+plt.show()
